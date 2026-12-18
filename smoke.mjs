@@ -45,6 +45,7 @@ try {
   assert.ok(
     !(await call("GET", undefined, 200)).items.some((i) => i.id === id),
   );
+  await call("PATCH", { id, action: "Approve" }, 404);
   await call("PUT", { account: "maya", password: "" }, 200);
   await call("PATCH", { id, action: "Approve" }, 403);
   await call("PATCH", { id, action: "Submit" }, 200);
