@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Creator creates a draft | Send title and description via POST. Whitespace, missing or extra fields must fail. | test.mjs and smoke.mjs |
 | Creator submits only a draft | Submit twice. The second PATCH must return 409. | smoke.mjs |
-| Reviewers approve or reject only submitted items | Try approval as a creator, then sign in as Leo. Drafts are hidden from the reviewer. | smoke.mjs |
+| Reviewers approve or reject only submitted items | Try approval as a creator, then sign in as Leo. Drafts are hidden from the reviewer. Direct PATCH attempts on a draft return 404. | smoke.mjs |
 | Creator cancels before a decision | Cancel both a draft and a submitted request. Try cancelling an approved request. | smoke.mjs |
 | Role and ownership enforcement | Try all 40 role, state and action combinations. Try submitting as another creator. | test.mjs |
 | API retrieval and errors | GET returns the caller's visible items. Check 401, 403, 409 and 422 responses and JSON errors. | smoke.mjs |
@@ -40,7 +40,7 @@ Testing included creating a request over HTTPS, approving it from the reviewer a
 | Next.js App Router and strict TypeScript | [Route handlers](app/api/requests/route.ts), [tsconfig](tsconfig.json) and a successful production build |
 | Supabase PostgreSQL | The [schema](schema.sql) stores requests and JSONB history. The demo scopes reads and writes to the current browser workspace. |
 | Structured extraction | Try the webinar example in the [README](README.md). Inspect the title, unchanged description, model and review flag before saving. |
-| Responsive layout | Dashboard and new request dialog checked at widths of 360, 390, 768 and 1,200 CSS pixels. |
+| Responsive layout | Dashboard and new request dialog checked separately in a browser at widths of 360, 390, 768 and 1,200 CSS pixels. CSS breakpoints are 680 and 850 pixels. The walkthrough shows desktop only. |
 | Public delivery | [Hosted app](https://relay-request-desk.vercel.app) and [screen recording](https://relay-request-desk.vercel.app/walkthrough.mp4) |
 
 The captions occupy a separate area below the recorded browser. A wait during saving was shortened. The reviewer note about routing leads to a CRM is an instruction for the team. Relay records the note and does not send leads to an external system.
