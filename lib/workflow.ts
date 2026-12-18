@@ -31,6 +31,18 @@ export class Problem extends Error {
 }
 
 type User = { role: Role; id: string };
+
+export function canViewRequest(item: Item, user: User): boolean {
+  return user.role === "Creator"
+    ? item.createdBy === user.id
+    : item.status !== "Draft";
+}
+
+export function accountName(id: string): string {
+  if (id === "maya") return "Maya Chen";
+  if (id === "leo") return "Leo Park";
+  return id;
+}
 const rules: Record<Action, { role: Role; from: Status[]; to: Status }> = {
   Cancel: { role: "Creator", from: ["Draft", "Submitted"], to: "Cancelled" },
   Submit: { role: "Creator", from: ["Draft"], to: "Submitted" },

@@ -3,6 +3,7 @@ import {
   draft,
   actions,
   transition,
+  canViewRequest,
   Problem,
   type Item,
 } from "../../../lib/workflow";
@@ -57,9 +58,7 @@ async function handle(req: Request) {
         demo,
         ...config,
         items: (await (demo ? demoItems(space) : list(space))).filter((r) =>
-          user.role === "Creator"
-            ? r.createdBy === user.id
-            : r.status !== "Draft",
+          canViewRequest(r, user),
         ),
       });
     if (req.method === "POST") {
@@ -122,7 +121,8 @@ async function handle(req: Request) {
       })
       .parse(data);
     const item = (await list(space)).find((i) => i.id === id);
-    if (!item) throw new Problem(404, "Request not found.");
+    if (!item || !canViewRequest(item, user))
+      throw new Problem(404, "Request not found.");
     const status = transition(item, user, action);
     const entry = {
       actor: user.id,
