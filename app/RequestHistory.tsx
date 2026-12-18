@@ -1,5 +1,5 @@
 import { Activity } from "lucide-react";
-import type { Entry } from "../lib/workflow";
+import { accountName, type Entry } from "../lib/workflow";
 export default function RequestHistory({ events }: { events: Entry[] }) {
   return (
     <div className="trail">
@@ -8,8 +8,7 @@ export default function RequestHistory({ events }: { events: Entry[] }) {
       </strong>
       {events.map((event) => (
         <div key={event.status}>
-          <strong>{event.status}</strong> ·{" "}
-          {event.actor === "leo" ? "Leo Park" : "Maya Chen"}
+          <strong>{event.status}</strong> · {accountName(event.actor)}
           <time>
             {new Date(event.at).toLocaleString("en-GB", {
               month: "short",

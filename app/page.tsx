@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import {
   availableActions,
+  accountName,
   type Item,
   type Action,
   type Role,
@@ -514,7 +515,10 @@ export default function Home() {
               <>
                 <mark className={modal.status}>{modal.status}</mark>
                 <h2>{modal.title}</h2>
-                <small>#{modal.id.slice(0, 6).toUpperCase()} · Maya Chen</small>
+                <small>
+                  #{modal.id.slice(0, 6).toUpperCase()} ·{" "}
+                  {accountName(modal.createdBy)}
+                </small>
                 <div style={{ whiteSpace: "pre-wrap" }}>
                   {modal.description}
                 </div>
