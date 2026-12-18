@@ -84,10 +84,11 @@ export default function Home() {
     setModal(data.user ? null : "login");
   }
   async function login(account: string, password = "") {
-    await api("PUT", { account, password });
+    const data = await api("PUT", { account, password });
+    setState(data);
+    setModal(null);
     setFilter("All");
     setQuery("");
-    await refresh();
   }
   useEffect(() => {
     void run(async () => {
@@ -123,7 +124,13 @@ export default function Home() {
       });
       setFilter("All");
       setQuery("");
-      await refresh();
+      setState((previous) => ({
+        ...previous,
+        items: previous.items.map((item) =>
+          item.id === changed.id ? changed : item,
+        ),
+      }));
+      setModal(null);
       setNotice(changed.title + " · " + changed.status);
     });
   }
@@ -246,7 +253,11 @@ export default function Home() {
               onClick={() => run(() => login(creator ? "leo" : "maya"))}
             >
               <ArrowLeftRight />
-              Switch to {creator ? "reviewer" : "creator"}
+              {busy
+                ? "Please wait…"
+                : creator
+                  ? "Switch to reviewer"
+                  : "Switch to creator"}
             </button>
           )}
           <button
@@ -256,7 +267,12 @@ export default function Home() {
             onClick={() =>
               run(async () => {
                 await api("DELETE", {});
-                await refresh();
+                setState((previous) => ({
+                  ...previous,
+                  user: null,
+                  items: [],
+                }));
+                setModal("login");
               })
             }
           >
@@ -395,7 +411,7 @@ export default function Home() {
         {demo && (
           <p>
             {state.persistent
-              ? "Supabase · This demo workspace is linked to your browser for eight hours. Use sample data only."
+              ? "Demo workspace · Use sample data only."
               : "Use sample data only. Demo data resets on server restart."}
           </p>
         )}
@@ -415,11 +431,15 @@ export default function Home() {
 
               void run(async () => {
                 if (modal === "new") {
-                  await api("POST", { title, description });
+                  const created = await api("POST", { title, description });
+                  setState((previous) => ({
+                    ...previous,
+                    items: [created, ...previous.items],
+                  }));
+                  setModal(null);
                   setNotice("Draft saved · Open the request to submit it.");
                   setFilter("All");
                   setQuery("");
-                  await refresh();
                 }
               });
             }}
@@ -556,6 +576,11 @@ export default function Home() {
                   ))}
                 </footer>
               </>
+            )}
+            {busy && (
+              <div role="status" className="suggestion">
+                Working… Please wait while your request is saved.
+              </div>
             )}
             {error && <div role="alert">{error}</div>}
           </form>

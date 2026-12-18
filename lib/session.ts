@@ -75,4 +75,5 @@ export async function signIn(data: unknown, space: string, secure: boolean) {
     secure,
     maxAge: 28800,
   });
+  return { id: account.id, role: account.role };
 }

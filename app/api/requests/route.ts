@@ -39,8 +39,15 @@ async function handle(req: Request) {
       return json({ ok: true });
     }
     if (req.method === "PUT") {
-      await signIn(data, space, req.url.startsWith("https:"));
-      return json({ ok: true });
+      const signedIn = await signIn(data, space, req.url.startsWith("https:"));
+      const items = await (demo ? demoItems(space) : list(space));
+      return json({
+        ok: true,
+        user: signedIn,
+        demo,
+        ...config,
+        items: items.filter((item) => canViewRequest(item, signedIn)),
+      });
     }
     if (!user)
       return json(
